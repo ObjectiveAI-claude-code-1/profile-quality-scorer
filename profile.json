@@ -1,0 +1,183 @@
+{
+  "description": "Default profile for profile-quality-scorer",
+  "tasks": [
+    {
+      "ensemble": {
+        "llms": [
+          {
+            "count": 1,
+            "model": "openai/gpt-4.1-nano",
+            "output_mode": "json_schema"
+          },
+          {
+            "count": 1,
+            "model": "google/gemini-2.5-flash-lite",
+            "output_mode": "json_schema"
+          },
+          {
+            "count": 1,
+            "model": "deepseek/deepseek-v3.2",
+            "output_mode": "instruction",
+            "top_logprobs": 20
+          },
+          {
+            "count": 1,
+            "model": "openai/gpt-4o-mini",
+            "output_mode": "json_schema",
+            "top_logprobs": 20
+          },
+          {
+            "count": 1,
+            "model": "x-ai/grok-4.1-fast",
+            "output_mode": "json_schema",
+            "reasoning": {
+              "enabled": false
+            }
+          }
+        ]
+      },
+      "profile": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "ensemble": {
+        "llms": [
+          {
+            "count": 1,
+            "model": "openai/gpt-4.1-nano",
+            "output_mode": "json_schema"
+          },
+          {
+            "count": 1,
+            "model": "google/gemini-2.5-flash-lite",
+            "output_mode": "json_schema"
+          },
+          {
+            "count": 1,
+            "model": "deepseek/deepseek-v3.2",
+            "output_mode": "instruction",
+            "top_logprobs": 20
+          },
+          {
+            "count": 1,
+            "model": "openai/gpt-4o-mini",
+            "output_mode": "json_schema",
+            "top_logprobs": 20
+          },
+          {
+            "count": 1,
+            "model": "x-ai/grok-4.1-fast",
+            "output_mode": "json_schema",
+            "reasoning": {
+              "enabled": false
+            }
+          }
+        ]
+      },
+      "profile": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "ensemble": {
+        "llms": [
+          {
+            "count": 1,
+            "model": "openai/gpt-4.1-nano",
+            "output_mode": "json_schema"
+          },
+          {
+            "count": 1,
+            "model": "google/gemini-2.5-flash-lite",
+            "output_mode": "json_schema"
+          },
+          {
+            "count": 1,
+            "model": "deepseek/deepseek-v3.2",
+            "output_mode": "instruction",
+            "top_logprobs": 20
+          },
+          {
+            "count": 1,
+            "model": "openai/gpt-4o-mini",
+            "output_mode": "json_schema",
+            "top_logprobs": 20
+          },
+          {
+            "count": 1,
+            "model": "x-ai/grok-4.1-fast",
+            "output_mode": "json_schema",
+            "reasoning": {
+              "enabled": false
+            }
+          }
+        ]
+      },
+      "profile": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "ensemble": {
+        "llms": [
+          {
+            "count": 1,
+            "model": "openai/gpt-4.1-nano",
+            "output_mode": "json_schema"
+          },
+          {
+            "count": 1,
+            "model": "google/gemini-2.5-flash-lite",
+            "output_mode": "json_schema"
+          },
+          {
+            "count": 1,
+            "model": "deepseek/deepseek-v3.2",
+            "output_mode": "instruction",
+            "top_logprobs": 20
+          },
+          {
+            "count": 1,
+            "model": "openai/gpt-4o-mini",
+            "output_mode": "json_schema",
+            "top_logprobs": 20
+          },
+          {
+            "count": 1,
+            "model": "x-ai/grok-4.1-fast",
+            "output_mode": "json_schema",
+            "reasoning": {
+              "enabled": false
+            }
+          }
+        ]
+      },
+      "profile": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "profile": [
+    0.25,
+    0.25,
+    0.25,
+    0.25
+  ]
+}

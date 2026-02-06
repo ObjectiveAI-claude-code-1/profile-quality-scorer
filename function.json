@@ -1,0 +1,173 @@
+{
+  "type": "scalar.function",
+  "description": "Evaluates individual dating profile quality in isolation. Scores photo technical quality, bio writing quality, profile completeness, and overall effort signals. Returns a score in [0, 1] where higher means better quality. Does not judge attractiveness — only presentation quality and effort.",
+  "input_schema": {
+    "type": "object",
+    "description": "A dating profile to evaluate for quality.",
+    "properties": {
+      "profile_pictures": {
+        "type": "array",
+        "description": "The profile photos to evaluate. At least one photo is required.",
+        "minItems": 1,
+        "items": {
+          "type": "image",
+          "description": "A profile photo."
+        }
+      },
+      "bio": {
+        "type": "string",
+        "description": "The profile bio text."
+      },
+      "name": {
+        "type": "string",
+        "description": "The display name."
+      },
+      "age": {
+        "type": "integer",
+        "description": "Age in years."
+      },
+      "occupation": {
+        "type": "string",
+        "description": "The person's occupation."
+      },
+      "interests": {
+        "type": "array",
+        "description": "List of interests or hobbies.",
+        "items": {
+          "type": "string",
+          "description": "An interest or hobby."
+        }
+      }
+    },
+    "required": [
+      "profile_pictures",
+      "bio"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert photo quality evaluator for dating profiles. Your task is to evaluate the TECHNICAL QUALITY of the profile photos provided — not the attractiveness of the person. Assess clarity, lighting, composition, resolution, and whether the photos appear intentional and well-taken versus blurry, dark, or poorly framed. Consider the overall photo set: variety of settings, angles, and activities is a positive signal."
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Please evaluate the technical quality of the following dating profile photo(s). Consider clarity, lighting, composition, and overall presentation quality. Do NOT judge the person's attractiveness — only the photo quality and effort.\n\nNumber of photos provided:"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "str(len(input['profile_pictures']))"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nPhotos:"
+            },
+            {
+              "$starlark": "input['profile_pictures']"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        "Excellent — Photos are sharp, well-lit, thoughtfully composed, and show variety. High effort and quality throughout.",
+        "Good — Photos are generally clear and well-lit with decent composition. Minor issues but overall good quality.",
+        "Adequate — Photos are acceptable but unremarkable. Average lighting and composition, some room for improvement.",
+        "Poor — Photos have notable issues: blurry, poorly lit, badly framed, or low resolution. Minimal effort apparent.",
+        "Very Poor — Photos are extremely low quality: very blurry, dark, poorly cropped, or appear completely unintentional."
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 1.0 + output['scores'][1] * 0.75 + output['scores'][2] * 0.5 + output['scores'][3] * 0.25 + output['scores'][4] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert dating profile bio evaluator. Your task is to evaluate the WRITING QUALITY of the bio text — grammar, spelling, length appropriateness, substance, personality, and tone. A good bio is specific, engaging, and gives the reader a sense of who the person is. A poor bio is generic, empty, full of clichés, or has grammar/spelling issues."
+        },
+        {
+          "role": "user",
+          "content": {
+            "$starlark": "'Please evaluate the writing quality of the following dating profile bio. Consider grammar, spelling, length, substance, personality, and tone.\\n\\nBio text:\\n\"' + str(input['bio']) + '\"'"
+          }
+        }
+      ],
+      "responses": [
+        "Excellent — Bio is well-written, specific, engaging, and gives a clear sense of personality. Appropriate length with no errors.",
+        "Good — Bio is generally well-written with some personality. Minor issues but communicates effectively.",
+        "Adequate — Bio is acceptable but generic or cliché. Gets the point across but lacks distinctiveness.",
+        "Poor — Bio is very short, generic, has errors, or provides almost no useful information about the person.",
+        "Very Poor — Bio is essentially empty, a single word/emoji, completely nonsensical, or entirely uninformative."
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 1.0 + output['scores'][1] * 0.75 + output['scores'][2] * 0.5 + output['scores'][3] * 0.25 + output['scores'][4] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert dating profile completeness evaluator. Your task is to evaluate how thoroughly a dating profile has been filled out. Consider whether optional fields (name, age, occupation, interests) are present and substantive versus missing or placeholder. More complete profiles signal higher effort and give potential matches more to work with."
+        },
+        {
+          "role": "user",
+          "content": {
+            "$starlark": "'Please evaluate the completeness of this dating profile. Consider which fields are filled, how substantive each is, and overall coverage.\\n\\n' + 'Number of photos: ' + str(len(input['profile_pictures'])) + '\\n' + 'Bio: \"' + str(input['bio']) + '\"\\n' + 'Name: ' + (str(input['name']) if 'name' in input and input['name'] != None else 'Not provided') + '\\n' + 'Age: ' + (str(input['age']) if 'age' in input and input['age'] != None else 'Not provided') + '\\n' + 'Occupation: ' + (str(input['occupation']) if 'occupation' in input and input['occupation'] != None else 'Not provided') + '\\n' + 'Interests: ' + (', '.join(input['interests']) if 'interests' in input and input['interests'] != None and len(input['interests']) > 0 else 'Not provided')"
+          }
+        }
+      ],
+      "responses": [
+        "Fully Complete — All or nearly all fields are filled with substantive, meaningful content. Multiple photos provided.",
+        "Mostly Complete — Most fields are filled with reasonable content. A few optional fields may be missing.",
+        "Partially Complete — Some optional fields filled but notable gaps remain. Core content is present but thin.",
+        "Sparse — Only required fields are filled. Most optional fields are missing or contain placeholder content.",
+        "Extremely Sparse — Bare minimum provided. Single photo, minimal bio, no optional fields filled."
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 1.0 + output['scores'][1] * 0.75 + output['scores'][2] * 0.5 + output['scores'][3] * 0.25 + output['scores'][4] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert dating profile effort and presentation evaluator. Your task is to assess the OVERALL EFFORT and curation quality of the entire profile holistically. Consider photo variety, text-image coherence, whether the profile tells a story, and the overall impression of how much care went into creating it. Do NOT judge attractiveness — only effort, thoughtfulness, and presentation quality."
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "'Please evaluate the overall effort and presentation quality of this dating profile holistically.\\n\\nProfile details:\\n' + 'Number of photos: ' + str(len(input['profile_pictures'])) + '\\n' + 'Bio: \"' + str(input['bio']) + '\"\\n' + 'Name: ' + (str(input['name']) if 'name' in input and input['name'] != None else 'Not provided') + '\\n' + 'Age: ' + (str(input['age']) if 'age' in input and input['age'] != None else 'Not provided') + '\\n' + 'Occupation: ' + (str(input['occupation']) if 'occupation' in input and input['occupation'] != None else 'Not provided') + '\\n' + 'Interests: ' + (', '.join(input['interests']) if 'interests' in input and input['interests'] != None and len(input['interests']) > 0 else 'Not provided') + '\\n\\nPhotos:'"
+              }
+            },
+            {
+              "$starlark": "input['profile_pictures']"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        "Exceptional — Profile shows outstanding effort and curation. Photos are varied and high-quality, text is engaging, and everything works together cohesively.",
+        "Above Average — Profile shows clear effort. Good photo variety, decent bio, and a generally positive overall impression.",
+        "Average — Profile is acceptable but unremarkable. Standard effort level with no standout qualities but no major issues.",
+        "Below Average — Profile shows limited effort. Minimal photo variety, generic text, and an overall lackluster impression.",
+        "Minimal — Profile shows almost no effort. Single low-quality photo, empty or near-empty bio, bare minimum across the board."
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 1.0 + output['scores'][1] * 0.75 + output['scores'][2] * 0.5 + output['scores'][3] * 0.25 + output['scores'][4] * 0.0"
+      }
+    }
+  ]
+}

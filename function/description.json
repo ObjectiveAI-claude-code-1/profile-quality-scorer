@@ -1,1 +1,1 @@
-null
+"Evaluates individual dating profile quality in isolation. Scores photo technical quality, bio writing quality, profile completeness, and overall effort signals. Returns a score in [0, 1] where higher means better quality. Does not judge attractiveness — only presentation quality and effort."

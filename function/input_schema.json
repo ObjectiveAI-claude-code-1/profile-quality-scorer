@@ -1,1 +1,40 @@
-null
+{
+  "type": "object",
+  "description": "A dating profile to evaluate for quality.",
+  "properties": {
+    "profile_pictures": {
+      "type": "array",
+      "description": "The profile photos to evaluate. At least one photo is required.",
+      "minItems": 1,
+      "items": {
+        "type": "image",
+        "description": "A profile photo."
+      }
+    },
+    "bio": {
+      "type": "string",
+      "description": "The profile bio text."
+    },
+    "name": {
+      "type": "string",
+      "description": "The display name."
+    },
+    "age": {
+      "type": "integer",
+      "description": "Age in years."
+    },
+    "occupation": {
+      "type": "string",
+      "description": "The person's occupation."
+    },
+    "interests": {
+      "type": "array",
+      "description": "List of interests or hobbies.",
+      "items": {
+        "type": "string",
+        "description": "An interest or hobby."
+      }
+    }
+  },
+  "required": ["profile_pictures", "bio"]
+}

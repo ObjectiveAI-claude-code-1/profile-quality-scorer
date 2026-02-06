@@ -1,1 +1,1 @@
-null
+"ObjectiveAI Function that evaluates dating profile quality. Scores photo technical quality, bio writing quality, profile completeness, and overall effort. Returns a score in [0,1]."
